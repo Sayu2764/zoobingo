@@ -1,977 +1,709 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>てんのうじどうぶつえん ビンゴ</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: 可愛らしくて丸みのある日本語フォント -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Yomogi&display=swap" rel="stylesheet">
-    <style>
-        /* カスタムスタイルとテーマ設定 */
-        :root {
-            --bg-home: linear-gradient(135deg, #dbe9e6 0%, #f4f7f5 50%, #f7c7a7 100%);
-            --bg-mint: #dbe9e6;
-            --bg-peach: #f7c7a7;
-            --title-blue: #0d4a8e;
-            --title-red: #c62828;
-            --dot-border-normal: #7f9c98;
-            --dot-border-hard: #c62828;
-            --stamp-red: #e03e3e;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>てんのうじどうぶつえん ビンゴ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-color: #dbe9e6;
+      --title-color: #0d4a8e;
+      --dot-color: #7f9c98;
+      --accent-color: #0d4a8e;
+    }
 
-        body {
-            background: var(--bg-home);
-            background-attachment: fixed;
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            color: #334155;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-            transition: background 0.35s ease;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body.theme-normal {
-            background: var(--bg-mint);
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", sans-serif;
+      background-color: var(--bg-color);
+      color: #263238;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease;
+    }
 
-        body.theme-hard {
-            background: var(--bg-peach);
-        }
+    body.mode-normal {
+      --bg-color: #dbe9e6;
+      --title-color: #0d4a8e;
+      --dot-color: #7f9c98;
+      --accent-color: #0d4a8e;
+    }
 
-        /* タイトルの白フチ付きポップな文字 */
-        .title-stroke {
-            color: var(--title-blue);
-            -webkit-text-stroke: 6px #ffffff;
-            paint-order: stroke fill;
-            filter: drop-shadow(0 3px 0 rgba(13, 74, 142, 0.14));
-        }
+    body.mode-hard {
+      --bg-color: #f7c7a7;
+      --title-color: #c62828;
+      --dot-color: #c62828;
+      --accent-color: #c62828;
+    }
 
-        .title-stroke-red {
-            color: var(--title-red);
-            -webkit-text-stroke: 6px #ffffff;
-            paint-order: stroke fill;
-            filter: drop-shadow(0 3px 0 rgba(198, 40, 40, 0.18));
-        }
+    body.mode-home {
+      --bg-color: #e6efe9;
+      --title-color: #0d4a8e;
+      --dot-color: #7f9c98;
+      --accent-color: #0d4a8e;
+    }
 
-        .subtitle-stroke-red {
-            color: #b71c1c;
-            -webkit-text-stroke: 4px #ffffff;
-            paint-order: stroke fill;
-            filter: drop-shadow(0 2px 0 rgba(183, 28, 28, 0.15));
-        }
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 12px 28px;
+      position: relative;
+    }
 
-        @media (min-width: 640px) {
-            .title-stroke,
-            .title-stroke-red {
-                -webkit-text-stroke: 8px #ffffff;
-            }
-            .subtitle-stroke-red {
-                -webkit-text-stroke: 5px #ffffff;
-            }
-        }
+    .title-stroke {
+      color: var(--title-color);
+      -webkit-text-stroke: 6px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.85);
+    }
 
-        /* 動物の丸い枠（点線ボーダー） */
-        .animal-circle {
-            background-color: #ffffff;
-            border: 3px dotted var(--dot-border-normal);
-            box-shadow: 0 4px 10px rgba(127, 156, 152, 0.2);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-        }
+    .title-stroke-sub {
+      color: var(--title-color);
+      -webkit-text-stroke: 4px #ffffff;
+      paint-order: stroke fill;
+    }
 
-        body.theme-hard .animal-circle {
-            border: 3px dotted var(--dot-border-hard);
-            box-shadow: 0 4px 10px rgba(198, 40, 40, 0.15);
-        }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 10px;
+      width: 100%;
+      margin-top: 10px;
+    }
 
-        .animal-card:hover .animal-circle {
-            transform: scale(1.04);
-            box-shadow: 0 6px 14px rgba(127, 156, 152, 0.3);
-        }
+    .animal-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
 
-        body.theme-hard .animal-card:hover .animal-circle {
-            box-shadow: 0 6px 14px rgba(198, 40, 40, 0.25);
-        }
+    .animal-circle {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: transform 0.14s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
 
-        body {
-            background-color: var(--bg-mint);
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            color: #334155;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
+    .animal-circle::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px dotted var(--dot-color);
+      pointer-events: none;
+    }
 
-        /* タイトルの白フチ付きポップな文字 */
-        .title-stroke {
-            color: var(--title-blue);
-            -webkit-text-stroke: 6px #ffffff;
-            paint-order: stroke fill;
-            filter: drop-shadow(0 3px 0 rgba(13, 74, 142, 0.14));
-        }
+    .animal-tile:active .animal-circle {
+      transform: scale(0.95);
+    }
 
-        @media (min-width: 640px) {
-            .title-stroke {
-                -webkit-text-stroke: 8px #ffffff;
-            }
-        }
+    .animal-img {
+      width: 92%;
+      height: 92%;
+      max-width: 94%;
+      max-height: 94%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
 
-        /* 動物の丸い枠（点線ボーダー） */
-        .animal-circle {
-            background-color: #ffffff;
-            border: 3px dotted var(--dot-border);
-            box-shadow: 0 4px 10px rgba(127, 156, 152, 0.2);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-        }
+    .animal-label {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.25;
+      font-weight: 800;
+      text-align: center;
+      color: #263238;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      min-height: 2.5em;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
 
-        .animal-card:hover .animal-circle {
-            transform: scale(1.04);
-            box-shadow: 0 6px 14px rgba(127, 156, 152, 0.3);
-        }
+    .stamp-overlay {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 165%;
+      height: 165%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(2.1) rotate(-18deg);
+      z-index: 10;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
+    }
 
-        .animal-card:active .animal-circle {
-            transform: scale(0.95);
-        }
+    .animal-tile.stamped .stamp-overlay {
+      opacity: 0.92;
+      animation: stampPop 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
 
-        /* 動物イラスト画像 */
-        .animal-img {
-            width: 92%;
-            height: 92%;
-            max-width: 94%;
-            max-height: 94%;
-            object-fit: contain;
-            display: block;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.2) rotate(-22deg);
+      }
+      65% {
+        opacity: 0.96;
+        transform: translate(-50%, -50%) scale(0.92) rotate(-5deg);
+      }
+      100% {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) scale(1) rotate(-8deg);
+      }
+    }
 
-        /* 「みつけた！」ハンコのオーバーレイ */
-        .stamp-overlay {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 165%;
-            height: 165%;
-            transform: translate(-50%, -50%) scale(1.8) rotate(-14deg);
-            opacity: 0;
-            pointer-events: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-        }
+    /* ヒントモード */
+    .hint-mode .animal-circle {
+      background: #e2e5e9;
+    }
 
-        .stamp-img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-            user-select: none;
-            -webkit-user-drag: none;
-        }
+    .hint-mode .animal-img {
+      opacity: 0.28;
+      filter: grayscale(100%);
+    }
 
-        /* ハンコが押されたときの「ポポン！」アニメーション */
-        .animal-card.found .stamp-overlay {
-            animation: stamp-pop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
+    .hint-mode .stamp-overlay {
+      display: none !important;
+    }
 
-        @keyframes stamp-pop {
-            0% {
-                opacity: 0;
-                transform: translate(-50%, -50%) scale(1.8) rotate(-14deg);
-            }
-            65% {
-                opacity: 0.95;
-                transform: translate(-50%, -50%) scale(0.92) rotate(-6deg);
-            }
-            100% {
-                opacity: 0.92;
-                transform: translate(-50%, -50%) scale(1) rotate(-8deg);
-            }
-        }
+    .hint-badge {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      pointer-events: none;
+    }
 
-        /* ハンコの内側の掠れ風SVGスタイル */
-        .stamp-svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 1px 1px rgba(224, 62, 62, 0.25));
-        }
+    .hint-mode .hint-badge {
+      display: flex;
+    }
 
-        /* ヒントモード用の薄グレーオーバーレイ */
-        .hint-overlay {
-            position: absolute;
-            inset: 0;
-            border-radius: 9999px;
-            background-color: rgba(148, 163, 184, 0.62);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.22s ease;
-            z-index: 30;
-        }
+    .hint-badge span {
+      background: #c62828;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 5px 8px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
 
-        .hint-mode .hint-overlay {
-            opacity: 1;
-            pointer-events: auto;
-        }
+    /* 星飾り */
+    .deco-star {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
 
-        .hint-mode .animal-img {
-            filter: grayscale(70%) brightness(1.05);
-            opacity: 0.45;
-            transition: filter 0.22s ease, opacity 0.22s ease;
-        }
+    /* モーダル（スマホ中央固定） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
 
-        .hint-mode .stamp-overlay {
-            opacity: 0 !important;
-            animation: none !important;
-        }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
 
-        .hint-pill {
-            background-color: #ffffff;
-            color: #c62828;
-            border: 2px solid #c62828;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-            font-weight: 900;
-            font-size: 0.72rem;
-            padding: 0.35rem 0.65rem;
-            border-radius: 9999px;
-            white-space: nowrap;
-            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-        }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      position: relative;
+      transform: none !important;
+    }
 
-        @media (min-width: 640px) {
-            .hint-pill {
-                font-size: 0.85rem;
-                padding: 0.4rem 0.8rem;
-            }
-        }
+    /* 紙吹雪 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+      display: none;
+    }
 
-        .hint-mode .animal-card:hover .hint-pill {
-            background-color: #c62828;
-            color: #ffffff;
-            transform: scale(1.06);
-        }
-
-        /* 手書き風の動物名テキスト */
-        .animal-name {
-            font-family: 'M PLUS Rounded 1c', sans-serif;
-            color: #334155;
-            letter-spacing: 0.05em;
-        }
-
-        /* 背景の星のふわふわアニメーション */
-        .star-float {
-            animation: float-slow 5s ease-in-out infinite;
-        }
-        .star-float-delayed {
-            animation: float-slow 6s ease-in-out 1.5s infinite;
-        }
-
-        @keyframes float-slow {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-6px) rotate(6deg); }
-        }
-
-        /* モーダルの出現アニメーション */
-        .modal-pop {
-            animation: modal-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        @keyframes modal-in {
-            0% { opacity: 0; transform: scale(0.8) translateY(15px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        /* 紙吹雪用キャンバス */
-        #confetti-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 40;
-        }
-    </style>
+    #confetti-canvas.is-active {
+      display: block;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center py-6 px-3 sm:px-6 relative select-none">
+<body class="mode-home">
+  <canvas id="confetti-canvas"></canvas>
 
-    <!-- 紙吹雪用キャンバス -->
-    <canvas id="confetti-canvas"></canvas>
+  <div class="app-shell">
+    <!-- 星装飾 -->
+    <div class="deco-star text-yellow-300 text-3xl" style="top: 10px; left: 8px; transform: rotate(-12deg);">★</div>
+    <div class="deco-star text-pink-300 text-2xl" style="top: 58px; left: 26px; transform: rotate(15deg);">★</div>
+    <div class="deco-star text-slate-400/60 text-2xl" style="top: 6px; right: 54px; transform: rotate(10deg);">★</div>
+    <div class="deco-star text-yellow-300 text-3xl" style="top: 42px; right: 12px; transform: rotate(18deg);">★</div>
+    <div class="deco-star text-pink-300 text-2xl" style="top: 96px; right: 24px; transform: rotate(-10deg);">★</div>
 
     <!-- ホーム画面 -->
-    <section id="home-screen" class="w-full max-w-md mx-auto relative z-10 flex flex-col items-center">
-        <!-- 散りばめられた星の装飾（SVG） -->
-        <div class="w-full relative mb-8 sm:mb-10 pt-4">
-            <svg class="absolute -top-2 left-1 w-10 h-10 sm:w-12 sm:h-12 text-[#fff494] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 8 L61 36 L91 38 L67 57 L75 86 L50 69 L25 86 L33 57 L9 38 L39 36 Z" stroke="#fff494" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <svg class="absolute -top-5 left-16 w-7 h-7 sm:w-8 sm:h-8 text-[#b9cccb] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="#b9cccb" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <svg class="absolute bottom-0 left-5 w-8 h-8 sm:w-9 sm:h-9 text-[#ffb3a7] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="#ffb3a7" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <svg class="absolute -top-3 right-1 w-8 h-8 sm:w-9 sm:h-9 text-[#b3e5fc] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="#b3e5fc" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <svg class="absolute top-6 right-12 w-10 h-10 sm:w-12 sm:h-12 text-[#fff494] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 8 L61 36 L91 38 L67 57 L75 86 L50 69 L25 86 L33 57 L9 38 L39 36 Z" stroke="#fff494" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <svg class="absolute -bottom-2 right-3 w-7 h-7 sm:w-8 sm:h-8 text-[#ffb3a7] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="#ffb3a7" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
+    <section id="home-view" class="relative z-10 pt-6 pb-8 flex flex-col items-center text-center">
+      <div class="title-stroke text-[26px] font-black leading-tight tracking-wide">
+        てんのうじどうぶつえん
+      </div>
+      <div class="title-stroke text-[46px] font-black leading-none mt-1">
+        ビンゴ
+      </div>
+      <p class="mt-4 text-sm font-bold text-slate-700">
+        なんいどを えらんでね！
+      </p>
 
-            <header class="text-center relative z-10">
-                <h1 class="title-stroke text-2xl sm:text-3xl font-black tracking-wider leading-tight mb-1">
-                    てんのうじどうぶつえん
-                </h1>
-                <div class="title-stroke text-5xl sm:text-6xl font-black tracking-widest leading-none">
-                    ビンゴ
-                </div>
-            </header>
-        </div>
-
-        <!-- 難易度選択カード -->
-        <div class="w-full bg-white/80 backdrop-blur-sm rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-white flex flex-col items-center">
-            <h2 class="text-xl sm:text-2xl font-black text-slate-700 tracking-widest mb-5">
-                なんいど
-            </h2>
-
-            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- ふつうボタン -->
-                <button id="select-normal-btn" type="button" class="group w-full bg-[#dbe9e6] hover:bg-[#cde0dc] active:scale-95 border-4 border-[#0d4a8e] rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex flex-col items-center justify-center gap-2 cursor-pointer">
-                    <span class="text-2xl sm:text-3xl font-black text-[#0d4a8e] tracking-wider">ふつう</span>
-                    <span id="home-progress-normal" class="inline-block bg-white text-[#0d4a8e] text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow-sm border border-[#7f9c98]/50">
-                        0 / 9
-                    </span>
-                </button>
-
-                <!-- むずかしボタン -->
-                <button id="select-hard-btn" type="button" class="group w-full bg-[#f7c7a7] hover:bg-[#f5b991] active:scale-95 border-4 border-[#c62828] rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex flex-col items-center justify-center gap-2 cursor-pointer">
-                    <span class="text-2xl sm:text-3xl font-black text-[#c62828] tracking-wider">むずかし</span>
-                    <span id="home-progress-hard" class="inline-block bg-white text-[#c62828] text-xs sm:text-sm font-black px-3.5 py-1 rounded-full shadow-sm border border-[#c62828]/30">
-                        0 / 9
-                    </span>
-                </button>
+      <div class="w-full mt-6 space-y-4">
+        <button
+          type="button"
+          onclick="openMode('normal')"
+          class="w-full bg-white hover:bg-sky-50 active:scale-[0.98] transition rounded-3xl p-5 shadow-md border-2 border-[#0d4a8e]/20 text-left flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-extrabold text-[#0d4a8e] tracking-wider">ふつう ver.</div>
+            <div class="text-xl font-black text-slate-800 mt-0.5">定番のどうぶつ 9ひき</div>
+          </div>
+          <div class="text-right">
+            <div id="home-progress-normal" class="text-sm font-black text-[#0d4a8e] bg-[#dbe9e6] px-3 py-1 rounded-full">
+              0 / 9
             </div>
-        </div>
+          </div>
+        </button>
 
-        <p class="mt-6 text-sm sm:text-base font-bold text-slate-700 text-center">
-            すきな なんいどを えらんで あそんでね！
-        </p>
+        <button
+          type="button"
+          onclick="openMode('hard')"
+          class="w-full bg-white hover:bg-orange-50 active:scale-[0.98] transition rounded-3xl p-5 shadow-md border-2 border-[#c62828]/25 text-left flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-extrabold text-[#c62828] tracking-wider">むずかし ver.</div>
+            <div class="text-xl font-black text-slate-800 mt-0.5">レアなどうぶつ 9ひき</div>
+            <div class="text-[11px] font-bold text-[#c62828] mt-1">ヒント機能つき！</div>
+          </div>
+          <div class="text-right">
+            <div id="home-progress-hard" class="text-sm font-black text-[#c62828] bg-[#f7c7a7]/70 px-3 py-1 rounded-full">
+              0 / 9
+            </div>
+          </div>
+        </button>
+      </div>
     </section>
 
-    <!-- メインコンテナ（ビンゴ盤画面） -->
-    <main id="game-screen" class="w-full max-w-md mx-auto relative z-10 hidden flex-col items-center">
+    <!-- ビンゴ画面 -->
+    <main id="bingo-view" class="relative z-10 hidden">
+      <header class="text-center pt-2">
+        <div class="title-stroke text-[25px] font-black leading-tight tracking-wide">
+          てんのうじどうぶつえん
+        </div>
+        <div class="title-stroke text-[44px] font-black leading-none mt-0.5">
+          ビンゴ
+        </div>
+        <div id="sub-title" class="title-stroke-sub text-[18px] font-black mt-1 hidden">
+          むずかしver.
+        </div>
+      </header>
 
-        <!-- 散りばめられた星の装飾（SVG） -->
-        <div class="w-full relative mb-5 sm:mb-7 pt-2">
-            <!-- 左上の大きい黄色の星 -->
-            <svg class="absolute -top-2 left-0 w-10 h-10 sm:w-12 sm:h-12 text-[#fff59d] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 8 L61 36 L91 38 L67 57 L75 86 L50 69 L25 86 L33 57 L9 38 L39 36 Z" stroke="#fff59d" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <!-- 上部左の星 -->
-            <svg id="star-top-left" class="absolute -top-5 left-16 w-7 h-7 sm:w-8 sm:h-8 text-[#b9cccb] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <!-- 左下のピンクの星 -->
-            <svg id="star-bottom-left" class="absolute bottom-0 left-6 w-8 h-8 sm:w-9 sm:h-9 text-[#ffb3a7] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <!-- 右上の星 -->
-            <svg id="star-top-right" class="absolute -top-3 right-1 w-8 h-8 sm:w-9 sm:h-9 text-[#b9cccb] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <!-- 右中央の黄色の星 -->
-            <svg class="absolute top-6 right-12 w-10 h-10 sm:w-12 sm:h-12 text-[#fff59d] star-float-delayed" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 8 L61 36 L91 38 L67 57 L75 86 L50 69 L25 86 L33 57 L9 38 L39 36 Z" stroke="#fff59d" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-            <!-- 右下のピンクの星 -->
-            <svg id="star-bottom-right" class="absolute -bottom-2 right-3 w-7 h-7 sm:w-8 sm:h-8 text-[#ffb3a7] star-float" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 10 L62 38 L92 40 L69 59 L76 88 L50 72 L24 88 L31 59 L8 40 L38 38 Z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/>
-            </svg>
-
-            <!-- タイトル -->
-            <header class="text-center relative z-10">
-                <h1 id="game-title-top" class="title-stroke text-2xl sm:text-3xl font-black tracking-wider leading-tight mb-1">
-                    てんのうじどうぶつえん
-                </h1>
-                <div id="game-title-main" class="title-stroke text-5xl sm:text-6xl font-black tracking-widest leading-none">
-                    ビンゴ
-                </div>
-                <div id="game-subtitle" class="subtitle-stroke-red text-lg sm:text-xl font-black tracking-wider mt-1.5 hidden">
-                    むずかしver.
-                </div>
-            </header>
+      <!-- メニューバー -->
+      <div class="mt-3 flex flex-col items-center gap-2">
+        <div class="flex items-center justify-center gap-2 flex-wrap w-full">
+          <button
+            type="button"
+            onclick="goHome()"
+            class="bg-white/95 hover:bg-white text-slate-800 font-extrabold text-xs px-3.5 py-2 rounded-full shadow-sm border border-black/10"
+          >
+            ← ホームへもどる
+          </button>
+          <div class="bg-white/95 text-slate-800 font-extrabold text-xs px-3.5 py-2 rounded-full shadow-sm border border-black/10">
+            <span id="remain-text">あと 9 ひき</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span id="count-text" class="text-[#c62828]">0 / 9 みつけた！</span>
+          </div>
         </div>
 
-        <!-- ナビゲーション＆進捗バッジ -->
-        <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-4 px-1">
-            <button id="back-home-btn" type="button" class="inline-flex items-center gap-1 bg-white/90 hover:bg-white active:scale-95 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border border-slate-300 shadow-sm transition-all cursor-pointer">
-                ← ホームへもどる
-            </button>
-            <div class="bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm border border-[#7f9c98]/50 flex items-center gap-2.5">
-                <span id="progress-text" class="text-xs sm:text-sm font-bold text-[#0d4a8e]">
-                    あと 9 ひき
-                </span>
-                <span class="h-3.5 w-[1.5px] bg-slate-300"></span>
-                <span id="count-badge" class="text-xs sm:text-sm font-black text-[#e03e3e]">
-                    0 / 9 みつけた！
-                </span>
-            </div>
-        </div>
+        <button
+          id="hint-toggle-btn"
+          type="button"
+          onclick="toggleHintMode()"
+          class="hidden bg-[#c62828] hover:bg-[#b71c1c] text-white font-black text-xs px-5 py-2 rounded-full shadow-sm"
+        >
+          💡 ヒントを見る
+        </button>
+      </div>
 
-        <!-- むずかしver.専用 ヒントを見るボタン -->
-        <div id="hint-toggle-wrapper" class="w-full flex justify-center mb-4 hidden">
-            <button id="hint-toggle-btn" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#fff3eb] active:scale-95 text-[#c62828] font-black text-sm px-5 py-2 rounded-full border-2 border-[#c62828] shadow-sm transition-all cursor-pointer">
-                <span aria-hidden="true">💡</span>
-                <span id="hint-toggle-text">ヒントを見る</span>
-            </button>
-        </div>
+      <!-- 3×3 グリッド -->
+      <section id="bingo-grid" class="bingo-grid" aria-label="どうぶつビンゴ"></section>
 
-        <!-- 3×3 ビンゴグリッド -->
-        <section id="bingo-grid" class="grid grid-cols-3 gap-3 sm:gap-5 w-full px-1 mb-6" aria-label="どうぶつえんビンゴ盤">
-            <!-- JavaScriptで動的に生成されます -->
-        </section>
-
-        <!-- 下部の説明文・ボタン -->
-        <footer class="text-center w-full mt-1">
-            <p class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed mb-4">
-                どうぶつえんを あるいて どうぶつを みつけよう！<br>
-                みつけたら ○ をつけてね！
-            </p>
-
-            <button id="reset-btn" type="button" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-[#0d4a8e] font-bold text-sm px-6 py-2.5 rounded-full border-2 border-[#7f9c98] shadow-sm transition-all cursor-pointer">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                    <path d="M3 3v5h5"/>
-                </svg>
-                やりなおす（リセット）
-            </button>
-        </footer>
+      <!-- フッター -->
+      <footer class="mt-6 text-center space-y-3">
+        <p class="text-[13px] font-extrabold text-slate-700 leading-relaxed">
+          どうぶつえんを あるいて どうぶつを みつけよう！<br />
+          みつけたら ○ をつけてね！
+        </p>
+        <button
+          type="button"
+          onclick="resetCurrentMode()"
+          class="bg-white/85 hover:bg-white text-slate-700 font-extrabold text-xs px-5 py-2.5 rounded-full border border-slate-400/50 shadow-sm"
+        >
+          ↻ やりなおす（リセット）
+        </button>
+      </footer>
     </main>
+  </div>
 
-    <!-- コンプリートお祝いモーダル -->
-    <div id="congrats-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border-4 border-[#fff494] modal-pop relative overflow-hidden">
-            <div class="text-5xl mb-2">🎉🦁👑</div>
-            <h2 class="text-2xl sm:text-3xl font-black text-[#e03e3e] mb-2 leading-snug">
-                おめでとう！<br>ぜんぶ みつけたね！
-            </h2>
-            <p id="congrats-mode-text" class="text-slate-600 font-bold text-sm sm:text-base mb-6 leading-relaxed">
-                てんのうじどうぶつえん ビンゴ<br>コンプリート！すごい！
-            </p>
-            <div class="flex flex-col gap-2.5 justify-center">
-                <div class="flex gap-2.5 justify-center">
-                    <button id="play-again-btn" type="button" class="flex-1 bg-[#0d4a8e] hover:bg-[#093a70] active:scale-95 text-white font-bold px-4 py-3 rounded-full shadow-md transition-all cursor-pointer text-sm">
-                        もういちどあそぶ
-                    </button>
-                    <button id="close-modal-btn" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold px-4 py-3 rounded-full transition-all cursor-pointer text-sm">
-                        閉じる
-                    </button>
-                </div>
-                <button id="modal-home-btn" type="button" class="w-full bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-bold px-4 py-2.5 rounded-full border-2 border-slate-200 transition-all cursor-pointer text-sm">
-                    ホームへもどる
-                </button>
-            </div>
-        </div>
+  <!-- ヒントモーダル -->
+  <div id="hint-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'hint-modal')">
+    <div class="modal-card">
+      <div class="w-24 h-24 mx-auto rounded-full bg-white border-2 border-dotted border-[#c62828] flex items-center justify-center p-2">
+        <img id="hint-animal-img" src="" alt="" class="max-w-full max-h-full object-contain" />
+      </div>
+      <div class="mt-3 text-xs font-black text-[#c62828]">💡 ヒント</div>
+      <h2 id="hint-animal-name" class="text-xl font-black text-slate-900 mt-0.5"></h2>
+      <div id="hint-text" class="mt-3 bg-[#fff5ef] border border-[#f7c7a7] rounded-2xl p-3.5 text-sm font-extrabold text-slate-800 leading-relaxed"></div>
+      <button
+        type="button"
+        onclick="closeModal('hint-modal')"
+        class="mt-4 w-full bg-[#c62828] hover:bg-[#b71c1c] text-white font-black text-sm py-3 rounded-full shadow"
+      >
+        とじる
+      </button>
     </div>
+  </div>
 
-    <!-- リセット確認用カスタムモーダル（alert/confirmの代わり） -->
-    <div id="reset-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-xl border-2 border-[#b9cccb] modal-pop">
-            <h3 class="text-lg font-black text-slate-800 mb-2">ハンコをけしますか？</h3>
-            <p class="text-sm text-slate-600 font-medium mb-5">おした「みつけた！」ハンコが<br>ぜんぶ きえてしまいます。</p>
-            <div class="flex gap-3 justify-center">
-                <button id="confirm-reset-btn" type="button" class="flex-1 bg-[#e03e3e] hover:bg-[#c73232] active:scale-95 text-white font-bold py-2.5 rounded-full text-sm transition-all cursor-pointer">
-                    けす
-                </button>
-                <button id="cancel-reset-btn" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold py-2.5 rounded-full text-sm transition-all cursor-pointer">
-                    やめる
-                </button>
-            </div>
-        </div>
+  <!-- コンプリートモーダル -->
+  <div id="clear-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'clear-modal')">
+    <div class="modal-card">
+      <div class="text-4xl">🎉</div>
+      <h2 id="clear-title" class="text-2xl font-black text-[#c62828] mt-1">おめでとう！</h2>
+      <p id="clear-desc" class="text-sm font-bold text-slate-700 mt-2 leading-relaxed">
+        9ひき ぜんぶ みつけたよ！
+      </p>
+      <div class="mt-5 flex flex-col gap-2.5">
+        <button
+          type="button"
+          onclick="closeModal('clear-modal')"
+          class="w-full bg-[#0d4a8e] text-white font-black text-sm py-3 rounded-full shadow"
+        >
+          ビンゴをみる
+        </button>
+        <button
+          type="button"
+          onclick="closeModal('clear-modal'); goHome();"
+          class="w-full bg-slate-100 text-slate-800 font-extrabold text-sm py-2.5 rounded-full"
+        >
+          ホームへもどる
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- ヒント表示用ポップアップモーダル -->
-    <div id="hint-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border-4 border-[#f7c7a7] modal-pop relative">
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#fff5ee] border-2 border-dotted border-[#c62828]/50 p-2 mb-3 mx-auto">
-                <img id="hint-modal-img" src="" alt="" class="w-full h-full object-contain" />
-            </div>
-            <div class="text-xs font-black text-[#c62828] tracking-widest mb-1">💡 ヒント</div>
-            <h3 id="hint-modal-title" class="text-xl sm:text-2xl font-black text-slate-800 mb-3">
-                どうぶつのなまえ
-            </h3>
-            <div class="bg-[#fff5ee] rounded-2xl px-4 py-4 mb-5 border border-[#f7c7a7]">
-                <p id="hint-modal-text" class="text-base sm:text-lg font-black text-[#b71c1c] leading-relaxed">
-                    ヒントのぶんしょう
-                </p>
-            </div>
-            <button id="close-hint-modal-btn" type="button" class="w-full bg-[#c62828] hover:bg-[#a92121] active:scale-95 text-white font-bold py-3 rounded-full shadow-md transition-all cursor-pointer text-sm sm:text-base">
-                とじる
-            </button>
-        </div>
-    </div>
+  <script>
+    const STAMP_SRC = "Gemini_Generated_Image_8fukgk8fukgk8fuk-removebg-preview.png";
 
-    <script>
-        /**
-         * 使用する画像ファイルパス定義（同じフォルダに配置される想定の相対パス）
-         */
-        const STAMP_IMAGE_SRC = 'Gemini_Generated_Image_8fukgk8fukgk8fuk-removebg-preview.png';
+    const MODES = {
+      normal: {
+        label: "ふつう",
+        storageKey: "tennoji_zoo_bingo_normal_v1",
+        animals: [
+          { id: "kaba", name: "かば", img: "gen1.png" },
+          { id: "tora", name: "とら", img: "tora.png" },
+          { id: "jaga", name: "じゃがー", img: "jaga.png" },
+          { id: "zou", name: "ぞう", img: "kura.png" },
+          { id: "lion", name: "らいおん", img: "lion.png" },
+          { id: "ashi", name: "あしか", img: "ashi.png" },
+          { id: "shirokuma", name: "ほっきょくぐま", img: "hou.png" },
+          { id: "kirin", name: "きりん", img: "kirin.png" },
+          { id: "yagi", name: "やぎ", img: "yagi.png" }
+        ]
+      },
+      hard: {
+        label: "むずかし",
+        storageKey: "tennoji_zoo_bingo_hard_v1",
+        animals: [
+          { id: "wanigame", name: "わにがめ", img: "kame.png", hint: "とっても あつーい ところに いるよ！" },
+          { id: "doriru", name: "どりる", img: "don.png", hint: "ウッキー ウキキ！！ にぎやか だなぁ" },
+          { id: "anaguma", name: "にほんあなぐま", img: "ana.png", hint: "タヌキ じゃ ないけど よくにているね！" },
+          { id: "shubashikou", name: "しゅばしこう", img: "syu.png", hint: "バサバサ！ とりさんが いっぱい いるなぁ" },
+          { id: "mareguma", name: "まれーぐま", img: "mare.png", hint: "しろーい あの子の ちかくだよ" },
+          { id: "erando", name: "えらんど", img: "era.png", hint: "ながーい クビの あの子と いっしょ！" },
+          { id: "hyrax", name: "けーぷはいらっくす", img: "kepu.png", hint: "ひろーい あふりか を さがしてみてね" },
+          { id: "tilapia", name: "ないるてぃらぴあ", img: "thira.png", hint: "おおきな おくちの あの子と いっしょ！" },
+          { id: "moru", name: "てんじくねずみ", img: "moru.png", hint: "ちいさな あの子の べつの なまえだよ！ プイ！プイ！" }
+        ]
+      }
+    };
 
-        const MODES = {
-            normal: {
-                key: 'normal',
-                label: 'ふつう',
-                storageKey: 'tennoji_zoo_bingo_normal',
-                animals: [
-                    { id: 'kaba', name: 'かば', image: 'gen1.png' },
-                    { id: 'tora', name: 'とら', image: 'tora.png' },
-                    { id: 'jaguar', name: 'じゃがー', image: 'jaga.png' },
-                    { id: 'zou', name: 'ぞう', image: 'kura.png' },
-                    { id: 'lion', name: 'らいおん', image: 'lion.png' },
-                    { id: 'ashika', name: 'あしか', image: 'ashi.png' },
-                    { id: 'shirokuma', name: 'ほっきょくぐま', image: 'hou.png' },
-                    { id: 'kirin', name: 'きりん', image: 'kirin.png' },
-                    { id: 'yagi', name: 'やぎ', image: 'yagi.png' }
-                ]
-            },
-            hard: {
-                key: 'hard',
-                label: 'むずかしver.',
-                storageKey: 'tennoji_zoo_bingo_hard',
-                animals: [
-                    { id: 'wanigame', name: 'わにがめ', image: 'kame.png', hint: 'とっても あつーい ところに いるよ！' },
-                    { id: 'drill', name: 'どりる', image: 'don.png', hint: 'ウッキー ウキキ！！ にぎやか だなぁ' },
-                    { id: 'anaguma', name: 'にほんあなぐま', image: 'ana.png', hint: 'タヌキ じゃ ないけど よくにているね！' },
-                    { id: 'syubashikou', name: 'しゅばしこう', image: 'syu.png', hint: 'バサバサ！ とりさんが いっぱい いるなぁ' },
-                    { id: 'mareguma', name: 'まれーぐま', image: 'mare.png', hint: 'しろーい あの子の ちかくだよ' },
-                    { id: 'erando', name: 'えらんど', image: 'era.png', hint: 'ながーい クビの あの子と いっしょ！' },
-                    { id: 'hyrax', name: 'けーぷはいらっくす', image: 'kepu.png', hint: 'ひろーい あふりか を さがしてみてね' },
-                    { id: 'tilapia', name: 'ないるてぃらぴあ', image: 'thira.png', hint: 'おおきな おくちの あの子と いっしょ！' },
-                    { id: 'tenjikunezumi', name: 'てんじくねずみ', image: 'moru.png', hint: 'ちいさな あの子の べつの なまえだよ！ プイ！プイ！' }
-                ]
+    let currentMode = null;
+    let hintMode = false;
+    let stampedState = {
+      normal: Array(9).fill(false),
+      hard: Array(9).fill(false)
+    };
+
+    function loadState() {
+      for (const key of ["normal", "hard"]) {
+        try {
+          const raw = localStorage.getItem(MODES[key].storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length === 9) {
+              stampedState[key] = parsed.map(Boolean);
             }
-        };
+          }
+        } catch (_) {}
+      }
+      updateHomeProgress();
+    }
 
-        // 状態管理
-        let currentMode = 'normal';
-        let isHintMode = false;
-        let stateByMode = { normal: {}, hard: {} };
-        let celebratedByMode = { normal: false, hard: false };
+    function saveState(mode) {
+      try {
+        localStorage.setItem(MODES[mode].storageKey, JSON.stringify(stampedState[mode]));
+      } catch (_) {}
+      updateHomeProgress();
+    }
 
-        // DOM要素
-        const homeScreen = document.getElementById('home-screen');
-        const gameScreen = document.getElementById('game-screen');
-        const homeProgressNormal = document.getElementById('home-progress-normal');
-        const homeProgressHard = document.getElementById('home-progress-hard');
-        const gameTitleTop = document.getElementById('game-title-top');
-        const gameTitleMain = document.getElementById('game-title-main');
-        const gameSubtitle = document.getElementById('game-subtitle');
-        const resetBtn = document.getElementById('reset-btn');
-        const starTopLeft = document.getElementById('star-top-left');
-        const starTopRight = document.getElementById('star-top-right');
-        const starBottomLeft = document.getElementById('star-bottom-left');
-        const starBottomRight = document.getElementById('star-bottom-right');
-        const congratsModeText = document.getElementById('congrats-mode-text');
+    function updateHomeProgress() {
+      for (const key of ["normal", "hard"]) {
+        const count = stampedState[key].filter(Boolean).length;
+        const el = document.getElementById(`home-progress-${key}`);
+        if (el) el.textContent = `${count} / 9`;
+      }
+    }
 
-        const gridEl = document.getElementById('bingo-grid');
-        const progressTextEl = document.getElementById('progress-text');
-        const countBadgeEl = document.getElementById('count-badge');
-        const hintToggleWrapper = document.getElementById('hint-toggle-wrapper');
-        const hintToggleBtn = document.getElementById('hint-toggle-btn');
-        const hintToggleText = document.getElementById('hint-toggle-text');
-        const hintModal = document.getElementById('hint-modal');
-        const hintModalImg = document.getElementById('hint-modal-img');
-        const hintModalTitle = document.getElementById('hint-modal-title');
-        const hintModalText = document.getElementById('hint-modal-text');
-        const congratsModal = document.getElementById('congrats-modal');
-        const resetModal = document.getElementById('reset-modal');
+    function goHome() {
+      currentMode = null;
+      hintMode = false;
+      closeModal("hint-modal");
+      closeModal("clear-modal");
+      document.body.className = "mode-home";
+      document.getElementById("home-view").classList.remove("hidden");
+      document.getElementById("bingo-view").classList.add("hidden");
+      updateHomeProgress();
+    }
 
-        /**
-         * localStorageから両モードの保存状態を読み込む
-         */
-        function loadAllStates() {
-            Object.keys(MODES).forEach(modeKey => {
-                const mode = MODES[modeKey];
-                try {
-                    const saved = localStorage.getItem(mode.storageKey);
-                    if (saved) {
-                        stateByMode[modeKey] = JSON.parse(saved);
-                        if (getFoundCount(modeKey) === mode.animals.length) {
-                            celebratedByMode[modeKey] = true;
-                        }
-                    }
-                } catch (e) {
-                    console.error(`保存データの読み込みに失敗しました (${modeKey}):`, e);
-                    stateByMode[modeKey] = {};
-                }
-            });
+    function openMode(mode) {
+      currentMode = mode;
+      hintMode = false;
+      document.body.className = mode === "hard" ? "mode-hard" : "mode-normal";
+      document.getElementById("home-view").classList.add("hidden");
+      document.getElementById("bingo-view").classList.remove("hidden");
+      document.getElementById("sub-title").classList.toggle("hidden", mode !== "hard");
+      document.getElementById("hint-toggle-btn").classList.toggle("hidden", mode !== "hard");
+      renderGrid();
+      updateCounters();
+      updateHintButton();
+    }
+
+    function toggleHintMode() {
+      if (currentMode !== "hard") return;
+      hintMode = !hintMode;
+      updateHintButton();
+      renderGrid();
+    }
+
+    function updateHintButton() {
+      const btn = document.getElementById("hint-toggle-btn");
+      if (!btn) return;
+      btn.textContent = hintMode ? "💡 ヒントを閉じる" : "💡 ヒントを見る";
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("bingo-grid");
+      grid.classList.toggle("hint-mode", currentMode === "hard" && hintMode);
+      grid.innerHTML = "";
+
+      const animals = MODES[currentMode].animals;
+      const state = stampedState[currentMode];
+
+      animals.forEach((animal, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "animal-tile" + (state[index] ? " stamped" : "");
+        btn.setAttribute("aria-label", animal.name);
+
+        const circle = document.createElement("div");
+        circle.className = "animal-circle";
+
+        const img = document.createElement("img");
+        img.className = "animal-img";
+        img.src = animal.img;
+        img.alt = animal.name;
+
+        const stamp = document.createElement("img");
+        stamp.className = "stamp-overlay";
+        stamp.src = STAMP_SRC;
+        stamp.alt = "みつけた！";
+
+        const badge = document.createElement("div");
+        badge.className = "hint-badge";
+        badge.innerHTML = "<span>ヒントを見る</span>";
+
+        circle.appendChild(img);
+        circle.appendChild(stamp);
+        circle.appendChild(badge);
+
+        const label = document.createElement("div");
+        label.className = "animal-label";
+        label.textContent = animal.name;
+
+        btn.appendChild(circle);
+        btn.appendChild(label);
+
+        btn.addEventListener("click", () => onTileClick(index));
+        grid.appendChild(btn);
+      });
+    }
+
+    function onTileClick(index) {
+      if (currentMode === "hard" && hintMode) {
+        const animal = MODES.hard.animals[index];
+        document.getElementById("hint-animal-img").src = animal.img;
+        document.getElementById("hint-animal-img").alt = animal.name;
+        document.getElementById("hint-animal-name").textContent = animal.name;
+        document.getElementById("hint-text").textContent = animal.hint;
+        openModal("hint-modal");
+        return;
+      }
+
+      const prevCount = stampedState[currentMode].filter(Boolean).length;
+      stampedState[currentMode][index] = !stampedState[currentMode][index];
+      saveState(currentMode);
+      renderGrid();
+      updateCounters();
+
+      const newCount = stampedState[currentMode].filter(Boolean).length;
+      if (prevCount < 9 && newCount === 9) {
+        triggerClear();
+      }
+    }
+
+    function updateCounters() {
+      const count = stampedState[currentMode].filter(Boolean).length;
+      const remain = 9 - count;
+      document.getElementById("remain-text").textContent = `あと ${remain} ひき`;
+      document.getElementById("count-text").textContent = `${count} / 9 みつけた！`;
+    }
+
+    function resetCurrentMode() {
+      if (!currentMode) return;
+      if (!confirm("このモードのハンコをぜんぶ消してやりなおしますか？")) return;
+      stampedState[currentMode] = Array(9).fill(false);
+      saveState(currentMode);
+      renderGrid();
+      updateCounters();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("is-open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("is-open");
+    }
+
+    function handleBackdropClick(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function triggerClear() {
+      const modeLabel = MODES[currentMode].label;
+      document.getElementById("clear-title").textContent = "おめでとう！";
+      document.getElementById("clear-desc").textContent = `${modeLabel}ver. の 9ひきを ぜんぶ みつけたよ！`;
+      openModal("clear-modal");
+      startConfetti();
+    }
+
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.add("is-active");
+
+      const colors = ["#ff5252", "#ffca28", "#66bb6a", "#42a5f5", "#ab47bc", "#ff7043"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.6,
+        w: 6 + Math.random() * 8,
+        h: 4 + Math.random() * 6,
+        vy: 2.2 + Math.random() * 3.8,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vrot: -0.12 + Math.random() * 0.24,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frame = 0;
+      function draw() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
         }
-
-        /**
-         * 指定モードの状態をlocalStorageへ保存する
-         */
-        function saveState(modeKey) {
-            try {
-                localStorage.setItem(MODES[modeKey].storageKey, JSON.stringify(stateByMode[modeKey]));
-            } catch (e) {
-                console.error(`保存に失敗しました (${modeKey}):`, e);
-            }
+        if (frame < 190) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.remove("is-active");
         }
+      }
+      draw();
+    }
 
-        /**
-         * 見つけた動物の数を返す
-         */
-        function getFoundCount(modeKey = currentMode) {
-            const mode = MODES[modeKey];
-            const foundState = stateByMode[modeKey] || {};
-            return mode.animals.filter(a => Boolean(foundState[a.id])).length;
-        }
-
-        /**
-         * ホーム画面の進捗バッジを更新
-         */
-        function updateHomeProgress() {
-            const normalCount = getFoundCount('normal');
-            const hardCount = getFoundCount('hard');
-            homeProgressNormal.textContent = normalCount === 9 ? 'コンプリート！🎉' : `${normalCount} / 9`;
-            homeProgressHard.textContent = hardCount === 9 ? 'コンプリート！🎉' : `${hardCount} / 9`;
-        }
-
-        /**
-         * 画面切り替え：ホーム画面を表示
-         */
-        function showHome() {
-            setHintMode(false);
-            stopConfetti();
-            hideCongratsModal();
-            hideResetModal();
-            hideHintModal();
-            document.body.classList.remove('theme-normal', 'theme-hard');
-            gameScreen.classList.add('hidden');
-            gameScreen.classList.remove('flex');
-            homeScreen.classList.remove('hidden');
-            homeScreen.classList.add('flex');
-            updateHomeProgress();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        /**
-         * 画面切り替え：ビンゴ画面を表示
-         */
-        function openMode(modeKey) {
-            currentMode = modeKey;
-            setHintMode(false);
-            hideHintModal();
-            stopConfetti();
-            document.body.classList.remove('theme-normal', 'theme-hard');
-            document.body.classList.add(modeKey === 'hard' ? 'theme-hard' : 'theme-normal');
-
-            // テーマカラーと装飾の切り替え
-            if (modeKey === 'hard') {
-                gameTitleTop.className = 'title-stroke-red text-2xl sm:text-3xl font-black tracking-wider leading-tight mb-1';
-                gameTitleMain.className = 'title-stroke-red text-5xl sm:text-6xl font-black tracking-widest leading-none';
-                gameSubtitle.classList.remove('hidden');
-                hintToggleWrapper.classList.remove('hidden');
-                starTopLeft.style.color = '#f8bbd0';
-                starTopRight.style.color = '#b3e5fc';
-                starBottomLeft.style.color = '#f8bbd0';
-                starBottomRight.style.color = '#f8bbd0';
-                resetBtn.className = 'inline-flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-[#c62828] font-bold text-sm px-6 py-2.5 rounded-full border-2 border-[#c62828]/60 shadow-sm transition-all cursor-pointer';
-            } else {
-                gameTitleTop.className = 'title-stroke text-2xl sm:text-3xl font-black tracking-wider leading-tight mb-1';
-                gameTitleMain.className = 'title-stroke text-5xl sm:text-6xl font-black tracking-widest leading-none';
-                gameSubtitle.classList.add('hidden');
-                hintToggleWrapper.classList.add('hidden');
-                starTopLeft.style.color = '#b9cccb';
-                starTopRight.style.color = '#b9cccb';
-                starBottomLeft.style.color = '#ffb3a7';
-                starBottomRight.style.color = '#ffb3a7';
-                resetBtn.className = 'inline-flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-[#0d4a8e] font-bold text-sm px-6 py-2.5 rounded-full border-2 border-[#7f9c98] shadow-sm transition-all cursor-pointer';
-            }
-
-            homeScreen.classList.add('hidden');
-            homeScreen.classList.remove('flex');
-            gameScreen.classList.remove('hidden');
-            gameScreen.classList.add('flex');
-
-            renderGrid();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        /**
-         * 進捗表示（あと◯ひき / ◯ / 9 みつけた！）を更新
-         */
-        function updateProgressUI() {
-            const mode = MODES[currentMode];
-            const count = getFoundCount(currentMode);
-            const remaining = mode.animals.length - count;
-
-            countBadgeEl.textContent = `${count} / ${mode.animals.length} みつけた！`;
-
-            if (remaining === 0) {
-                progressTextEl.textContent = 'コンプリート！🎉';
-                progressTextEl.classList.remove('text-[#0d4a8e]', 'text-[#c62828]');
-                progressTextEl.classList.add('text-[#e03e3e]');
-            } else {
-                progressTextEl.textContent = `あと ${remaining} ひき`;
-                progressTextEl.classList.remove('text-[#e03e3e]', 'text-[#0d4a8e]', 'text-[#c62828]');
-                progressTextEl.classList.add(currentMode === 'hard' ? 'text-[#c62828]' : 'text-[#0d4a8e]');
-            }
-        }
-
-        /**
-         * 動物のマスをタップしたときの処理
-         */
-        function toggleAnimal(animal, cardEl) {
-            if (isHintMode && currentMode === 'hard') {
-                showHintModal(animal);
-                return;
-            }
-
-            const id = animal.id;
-            const foundState = stateByMode[currentMode];
-            const isNowFound = !foundState[id];
-            foundState[id] = isNowFound;
-            saveState(currentMode);
-
-            if (isNowFound) {
-                cardEl.classList.add('found');
-                cardEl.setAttribute('aria-pressed', 'true');
-            } else {
-                cardEl.classList.remove('found');
-                cardEl.setAttribute('aria-pressed', 'false');
-                celebratedByMode[currentMode] = false;
-            }
-
-            updateProgressUI();
-            updateHomeProgress();
-
-            // 9匹すべてコンプリートしたかチェック
-            if (getFoundCount(currentMode) === MODES[currentMode].animals.length && !celebratedByMode[currentMode]) {
-                celebratedByMode[currentMode] = true;
-                setTimeout(() => {
-                    showCongratsModal();
-                    launchConfetti();
-                }, 400); // ハンコのアニメーションが終わった直後に祝福
-            }
-        }
-
-        /**
-         * 3×3グリッドを描画
-         */
-        function renderGrid() {
-            const mode = MODES[currentMode];
-            const foundState = stateByMode[currentMode];
-            gridEl.innerHTML = '';
-
-            mode.animals.forEach(animal => {
-                const isFound = Boolean(foundState[animal.id]);
-
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = `animal-card flex flex-col items-center focus:outline-none cursor-pointer group ${isFound ? 'found' : ''}`;
-                card.setAttribute('aria-label', `${animal.name}のマス`);
-                card.setAttribute('aria-pressed', isFound ? 'true' : 'false');
-
-                card.innerHTML = `
-                    <div class="animal-circle w-full aspect-square rounded-full relative flex items-center justify-center overflow-visible p-1 sm:p-1.5">
-                        <img src="${animal.image}" alt="${animal.name}" class="animal-img text-xs text-slate-400 font-bold text-center" />
-                        <div class="stamp-overlay">
-                            <img src="${STAMP_IMAGE_SRC}" alt="みつけた！" class="stamp-img text-xs text-[#e03e3e] font-black" />
-                        </div>
-                        <div class="hint-overlay">
-                            <span class="hint-pill">ヒントを見る</span>
-                        </div>
-                    </div>
-                    <span class="animal-name mt-2 text-xs sm:text-sm font-bold text-center leading-tight">
-                        ${animal.name}
-                    </span>
-                `;
-
-                card.addEventListener('click', () => toggleAnimal(animal, card));
-                gridEl.appendChild(card);
-            });
-
-            updateProgressUI();
-        }
-
-        /**
-         * ヒントモードのON/OFF切り替え
-         */
-        function setHintMode(enabled) {
-            isHintMode = Boolean(enabled) && currentMode === 'hard';
-            if (isHintMode) {
-                gridEl.classList.add('hint-mode');
-                hintToggleText.textContent = 'ヒントを閉じる';
-                hintToggleBtn.className = 'inline-flex items-center gap-1.5 bg-[#c62828] hover:bg-[#a92121] active:scale-95 text-white font-black text-sm px-5 py-2 rounded-full border-2 border-[#c62828] shadow-md transition-all cursor-pointer';
-            } else {
-                gridEl.classList.remove('hint-mode');
-                hintToggleText.textContent = 'ヒントを見る';
-                hintToggleBtn.className = 'inline-flex items-center gap-1.5 bg-white hover:bg-[#fff3eb] active:scale-95 text-[#c62828] font-black text-sm px-5 py-2 rounded-full border-2 border-[#c62828] shadow-sm transition-all cursor-pointer';
-            }
-        }
-
-        /**
-         * ヒントモーダル表示・非表示制御
-         */
-        function showHintModal(animal) {
-            hintModalImg.src = animal.image;
-            hintModalImg.alt = animal.name;
-            hintModalTitle.textContent = animal.name;
-            hintModalText.textContent = animal.hint || 'さがしてみてね！';
-            hintModal.classList.remove('hidden');
-            hintModal.classList.add('flex');
-        }
-        function hideHintModal() {
-            hintModal.classList.add('hidden');
-            hintModal.classList.remove('flex');
-        }
-
-        /**
-         * 現在のモードをリセットする処理
-         */
-        function resetBingo() {
-            stateByMode[currentMode] = {};
-            celebratedByMode[currentMode] = false;
-            saveState(currentMode);
-            renderGrid();
-            updateHomeProgress();
-            stopConfetti();
-        }
-
-        /**
-         * モーダル表示・非表示制御
-         */
-        function showCongratsModal() {
-            const modeName = currentMode === 'hard' ? 'むずかしver.' : 'ふつう';
-            congratsModeText.innerHTML = `てんのうじどうぶつえん ビンゴ（${modeName}）<br>コンプリート！すごい！`;
-            congratsModal.classList.remove('hidden');
-            congratsModal.classList.add('flex');
-        }
-        function hideCongratsModal() {
-            congratsModal.classList.add('hidden');
-            congratsModal.classList.remove('flex');
-        }
-        function showResetModal() {
-            resetModal.classList.remove('hidden');
-            resetModal.classList.add('flex');
-        }
-        function hideResetModal() {
-            resetModal.classList.add('hidden');
-            resetModal.classList.remove('flex');
-        }
-
-        /**
-         * 紙吹雪（コンフェッティ）演出
-         */
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let confettiPieces = [];
-        let animationFrameId = null;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function launchConfetti() {
-            confettiPieces = [];
-            const colors = ['#fff494', '#ffb3a7', '#0b5394', '#e03e3e', '#7fd1b9', '#ffd166'];
-
-            for (let i = 0; i < 120; i++) {
-                confettiPieces.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height - canvas.height,
-                    w: Math.random() * 10 + 6,
-                    h: Math.random() * 6 + 4,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    speedY: Math.random() * 3 + 2.5,
-                    speedX: Math.random() * 2 - 1,
-                    angle: Math.random() * 360,
-                    spin: Math.random() * 8 - 4
-                });
-            }
-
-            if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            animateConfetti();
-        }
-
-        function animateConfetti() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            let activeCount = 0;
-            confettiPieces.forEach(p => {
-                p.y += p.speedY;
-                p.x += p.speedX;
-                p.angle += p.spin;
-
-                if (p.y < canvas.height + 20) {
-                    activeCount++;
-                }
-
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.rotate((p.angle * Math.PI) / 180);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                ctx.restore();
-            });
-
-            if (activeCount > 0) {
-                animationFrameId = requestAnimationFrame(animateConfetti);
-            } else {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
-        }
-
-        function stopConfetti() {
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-            }
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        // イベントリスナー登録
-        document.getElementById('select-normal-btn').addEventListener('click', () => openMode('normal'));
-        document.getElementById('select-hard-btn').addEventListener('click', () => openMode('hard'));
-        document.getElementById('back-home-btn').addEventListener('click', showHome);
-        document.getElementById('modal-home-btn').addEventListener('click', showHome);
-
-        document.getElementById('reset-btn').addEventListener('click', () => {
-            if (getFoundCount(currentMode) === 0) return;
-            showResetModal();
-        });
-        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
-            resetBingo();
-            hideResetModal();
-        });
-        document.getElementById('cancel-reset-btn').addEventListener('click', hideResetModal);
-        document.getElementById('play-again-btn').addEventListener('click', () => {
-            hideCongratsModal();
-            resetBingo();
-        });
-        document.getElementById('close-modal-btn').addEventListener('click', hideCongratsModal);
-        hintToggleBtn.addEventListener('click', () => setHintMode(!isHintMode));
-        document.getElementById('close-hint-modal-btn').addEventListener('click', hideHintModal);
-        hintModal.addEventListener('click', (e) => {
-            if (e.target === hintModal) {
-                hideHintModal();
-            }
-        });
-
-        // 初期化実行
-        loadAllStates();
-        updateHomeProgress();
-    </script>
+    loadState();
+  </script>
 </body>
 </html>
