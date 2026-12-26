@@ -148,29 +148,36 @@
       justify-content: center;
     }
 
+    /* Tailwindのimg { max-width: 100% } を打ち消して大きく表示 */
     .stamp-overlay {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 165%;
-      height: 165%;
+      width: 180%;
+      height: 180%;
+      max-width: none !important;
+      max-height: none !important;
       object-fit: contain;
       pointer-events: none;
       opacity: 0;
-      transform: translate(-50%, -50%) scale(2.1) rotate(-18deg);
+      transform: translate(-50%, -50%) scale(1) rotate(-8deg);
       z-index: 10;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
     }
 
     .animal-tile.stamped .stamp-overlay {
       opacity: 0.92;
-      animation: stampPop 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    /* タップして新たに押されたマスだけアニメーションさせる */
+    .animal-tile.stamped.just-stamped .stamp-overlay {
+      animation: stampPop 0.3s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
     @keyframes stampPop {
       0% {
         opacity: 0;
-        transform: translate(-50%, -50%) scale(2.2) rotate(-22deg);
+        transform: translate(-50%, -50%) scale(1.65) rotate(-18deg);
       }
       65% {
         opacity: 0.96;
@@ -306,8 +313,8 @@
           class="w-full bg-white hover:bg-sky-50 active:scale-[0.98] transition rounded-3xl p-5 shadow-md border-2 border-[#0d4a8e]/20 text-left flex items-center justify-between"
         >
           <div>
-            <div class="text-xs font-extrabold text-[#0d4a8e] tracking-wider">ふつう ver.</div>
-            <div class="text-xl font-black text-slate-800 mt-0.5">定番のどうぶつ 9ひき</div>
+            <div class="text-2xl font-black text-[#0d4a8e] leading-tight">ふつうVer</div>
+            <div class="text-xs font-bold text-slate-400 mt-1">定番のどうぶつ 9ひき</div>
           </div>
           <div class="text-right">
             <div id="home-progress-normal" class="text-sm font-black text-[#0d4a8e] bg-[#dbe9e6] px-3 py-1 rounded-full">
@@ -322,9 +329,8 @@
           class="w-full bg-white hover:bg-orange-50 active:scale-[0.98] transition rounded-3xl p-5 shadow-md border-2 border-[#c62828]/25 text-left flex items-center justify-between"
         >
           <div>
-            <div class="text-xs font-extrabold text-[#c62828] tracking-wider">むずかし ver.</div>
-            <div class="text-xl font-black text-slate-800 mt-0.5">レアなどうぶつ 9ひき</div>
-            <div class="text-[11px] font-bold text-[#c62828] mt-1">ヒント機能つき！</div>
+            <div class="text-2xl font-black text-[#c62828] leading-tight">むずかしVer</div>
+            <div class="text-xs font-bold text-slate-400 mt-1">レアなどうぶつ 9ひき（ヒントつき）</div>
           </div>
           <div class="text-right">
             <div id="home-progress-hard" class="text-sm font-black text-[#c62828] bg-[#f7c7a7]/70 px-3 py-1 rounded-full">
@@ -543,7 +549,8 @@
       if (currentMode !== "hard") return;
       hintMode = !hintMode;
       updateHintButton();
-      renderGrid();
+      const grid = document.getElementById("bingo-grid");
+      grid.classList.toggle("hint-mode", hintMode);
     }
 
     function updateHintButton() {
@@ -563,6 +570,7 @@
       animals.forEach((animal, index) => {
         const btn = document.createElement("button");
         btn.type = "button";
+        btn.dataset.index = String(index);
         btn.className = "animal-tile" + (state[index] ? " stamped" : "");
         btn.setAttribute("aria-label", animal.name);
 
@@ -594,12 +602,12 @@
         btn.appendChild(circle);
         btn.appendChild(label);
 
-        btn.addEventListener("click", () => onTileClick(index));
+        btn.addEventListener("click", () => onTileClick(index, btn));
         grid.appendChild(btn);
       });
     }
 
-    function onTileClick(index) {
+    function onTileClick(index, btn) {
       if (currentMode === "hard" && hintMode) {
         const animal = MODES.hard.animals[index];
         document.getElementById("hint-animal-img").src = animal.img;
@@ -611,9 +619,18 @@
       }
 
       const prevCount = stampedState[currentMode].filter(Boolean).length;
-      stampedState[currentMode][index] = !stampedState[currentMode][index];
+      const nextState = !stampedState[currentMode][index];
+      stampedState[currentMode][index] = nextState;
       saveState(currentMode);
-      renderGrid();
+
+      // 押したマスだけクラスを切り替える（他のマスのスタンプは動かさない）
+      if (nextState) {
+        btn.classList.add("stamped", "just-stamped");
+        setTimeout(() => btn.classList.remove("just-stamped"), 350);
+      } else {
+        btn.classList.remove("stamped", "just-stamped");
+      }
+
       updateCounters();
 
       const newCount = stampedState[currentMode].filter(Boolean).length;
